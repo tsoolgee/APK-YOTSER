@@ -105,6 +105,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestPermissionsAndStart() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            // Below Android 6 (API 23), SYSTEM_ALERT_WINDOW is a normal permission
+            // granted automatically at install time - there is no runtime prompt
+            // and Settings.canDrawOverlays() doesn't even exist on these OS versions.
+            startOverlayService()
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

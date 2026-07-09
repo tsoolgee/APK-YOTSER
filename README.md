@@ -4,7 +4,23 @@
 כל שאר האפליקציות, עם עוגן+אחוזים למיקום, שקיפות, טינט, נעילה ל-click-through,
 ושירות רקע קבוע עם התראה לניהול מהיר.
 
-## הבדלים מהותיים מול Windows (ראו הסבר מלא בצ'אט)
+## תאימות גרסאות
+האפליקציה תומכת כעת מ-**Android 4.4 (KitKat, API 19) ומעלה** — כלומר כמעט כל
+מכשיר אנדרואיד קיים. הדברים הבאים משתנים אוטומטית לפי גרסת המכשיר:
+
+| תכונה | API 19-22 | API 23-25 | API 26-27 | API 28+ |
+|---|---|---|---|---|
+| הרשאת overlay | ניתנת אוטומטית בהתקנה | אישור ידני בהגדרות | אישור ידני בהגדרות | אישור ידני בהגדרות |
+| סוג חלון | TYPE_PHONE | TYPE_PHONE | TYPE_APPLICATION_OVERLAY | TYPE_APPLICATION_OVERLAY |
+| GIF מונפש | ✅ (Movie API ידני) | ✅ (Movie API ידני) | ✅ (Movie API ידני) | ✅ (AnimatedImageDrawable) |
+| טינט צבע על GIF | ❌ לא נתמך | ❌ לא נתמך | ❌ לא נתמך | ✅ |
+| שירות רקע | startService רגיל | startService רגיל | startForegroundService | startForegroundService + סוג שירות |
+
+**הערה:** תמונות סטטיות (לא GIF) מקבלות תמיכה מלאה בטינט צבע בכל הגרסאות.
+המגבלה על טינט נוגעת רק ל-GIF מונפש בגרסאות ישנות מ-Android 9, כי ה-API הישן
+(`android.graphics.Movie`) לא מאפשר להחיל ColorFilter על הציור בצורה נקייה.
+
+
 - אין "tray icon" — יש התראה קבועה (foreground service notification) עם כפתורי
   "הצג/הסתר הכל" ו"כבה".
 - אין Ctrl+Alt+H גלובלי — הפעולה המקבילה זמינה מתוך ההתראה.

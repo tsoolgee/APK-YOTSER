@@ -186,7 +186,9 @@ class LayerEditActivity : AppCompatActivity() {
 
     /** Persists the current in-memory `layer` and asks the running service to redraw just this one. */
     private fun pushLivePreview() {
-        if (!Settings.canDrawOverlays(this)) return
+        val hasPermission = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M ||
+            Settings.canDrawOverlays(this)
+        if (!hasPermission) return
         val layers = LayerStore.load(this)
         val idx = layers.indexOfFirst { it.id == layer.id }
         if (idx >= 0) layers[idx] = layer else layers.add(layer)

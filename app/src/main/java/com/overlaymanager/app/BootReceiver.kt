@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.provider.Settings
 
 /**
@@ -19,7 +20,7 @@ class BootReceiver : BroadcastReceiver() {
         val autoStart = prefs.getBoolean(Prefs.KEY_AUTO_START, false)
         if (!autoStart) return
 
-        val canDraw = Settings.canDrawOverlays(context)
+        val canDraw = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
         if (canDraw) {
             OverlayService.start(context)
         }

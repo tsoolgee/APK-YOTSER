@@ -9,11 +9,13 @@ android {
 
     defaultConfig {
         applicationId = "com.overlaymanager.app"
-        // minSdk 28 (Android 9) is required for AnimatedImageDrawable,
-        // which lets us play animated GIFs using ONLY the built-in Android SDK
-        // (no external GIF library needed - keeps the "no external dependencies" spirit
-        // of the original Windows app).
-        minSdk = 28
+        // minSdk 19 = Android 4.4 (KitKat). This is also the current floor
+        // supported by the AndroidX libraries used below, so no library
+        // downgrades were needed. Animated-GIF playback uses the platform's
+        // AnimatedImageDrawable on API 28+, and falls back to the legacy
+        // android.graphics.Movie API (present since API 1) on everything
+        // older, including API 19 - see OverlayMediaView.kt.
+        minSdk = 19
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"

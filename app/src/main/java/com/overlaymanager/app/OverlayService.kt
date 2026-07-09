@@ -5,17 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
-import android.graphics.PorterDuff
-import android.graphics.drawable.AnimatedImageDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.ImageView
 import androidx.core.app.NotificationCompat
-import android.graphics.ImageDecoder
 
 /**
  * The Foreground Service is the Android equivalent of the always-running Windows
@@ -29,7 +25,7 @@ import android.graphics.ImageDecoder
 class OverlayService : Service() {
 
     private lateinit var windowManager: WindowManager
-    private val activeViews = mutableMapOf<String, ImageView>()
+    private val activeViews = mutableMapOf<String, OverlayMediaView>()
     private var allHidden = false
 
     companion object {
@@ -57,7 +53,7 @@ class OverlayService : Service() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         createNotificationChannel()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION_ID,
                 buildNotification(),
@@ -115,40 +111,22 @@ class OverlayService : Service() {
         removeLayerView(layer.id) // simplest correct approach: rebuild the view on every change
 
         val uriString = layer.imageUri ?: return
-        val imageView = ImageView(this)
+        val mediaView = OverlayMediaView(this)
 
-        try {
-            val uri = Uri.parse(uriString)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val source = ImageDecoder.createSource(contentResolver, uri)
-                val drawable = ImageDecoder.decodeDrawable(source) { decoder, _, _ ->
-                    decoder.isMutableRequired = true
-                }
-                imageView.setImageDrawable(drawable)
-                // Animated GIFs decode straight into AnimatedImageDrawable and loop
-                // automatically - equivalent of the frame-timer loop in the original
-                // app, but handled natively by the platform.
-                if (drawable is AnimatedImageDrawable) {
-                    drawable.start()
-                }
-            } else {
-                val stream = contentResolver.openInputStream(uri)
-                imageView.setImageBitmap(android.graphics.BitmapFactory.decodeStream(stream))
-                stream?.close()
-            }
+        val loaded = try {
+            mediaView.loadFrom(this, Uri.parse(uriString))
         } catch (e: Exception) {
-            return // missing/unreadable file - skip this layer rather than crash the service
+            false
         }
+        if (!loaded) return // missing/unreadable file - skip this layer rather than crash the service
 
-        imageView.imageAlpha = layer.alpha.coerceIn(0, 255)
-        layer.tintColor?.let {
-            imageView.setColorFilter(it, PorterDuff.Mode.SRC_ATOP)
-        }
+        mediaView.setOverlayAlpha(layer.alpha.coerceIn(0, 255))
+        mediaView.setOverlayTint(layer.tintColor)
 
         val params = buildLayoutParams(layer)
         try {
-            windowManager.addView(imageView, params)
-            activeViews[layer.id] = imageView
+            windowManager.addView(mediaView, params)
+            activeViews[layer.id] = mediaView
         } catch (e: Exception) {
             // most likely SYSTEM_ALERT_WINDOW permission missing - caller should check
             // Settings.canDrawOverlays(context) before starting the service
